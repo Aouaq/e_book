@@ -1,11 +1,13 @@
-import 'package:ebook_mvp/utils/app_colors.dart';
-import 'package:ebook_mvp/utils/app_text_style.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:go_router/go_router.dart';
+import 'package:get/get.dart';
+import 'package:ebook_mvp/utils/app_colors.dart';
+import 'package:ebook_mvp/utils/app_text_style.dart';
+
 class AudioPlayerScreen extends StatefulWidget {
   final String audioUrl;
   final String title;
+
   const AudioPlayerScreen({
     super.key,
     required this.audioUrl,
@@ -33,9 +35,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
       await _player.setUrl(widget.audioUrl);
 
       _player.durationStream.listen((d) {
-        if (d != null) {
-          setState(() => _duration = d);
-        }
+        if (d != null) setState(() => _duration = d);
       });
 
       _player.positionStream.listen((p) {
@@ -59,10 +59,9 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        leading: Icon(
-          
-          Icons.arrow_back_ios,
-          color: Colors.white,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          onPressed: () => Get.back(),
         ),
       ),
       body: SafeArea(
@@ -98,95 +97,33 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.grey[500],
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: IconButton(
-                    icon: const Icon(
-                      Icons.skip_previous_outlined,
-                      size: 20,
-                      color: Colors.white,
-                    ),
-                    onPressed: () {
-                      final newPosition = _position - Duration(seconds: 10);
-                      _player.seek(
-                        newPosition >= Duration.zero
-                            ? newPosition
-                            : Duration.zero,
-                      ); // reset
-                    },
-                  ),
+                _buildControlButton(
+                  icon: Icons.skip_previous_outlined,
+                  onPressed: () {
+                    final newPosition = _position - const Duration(seconds: 10);
+                    _player.seek(newPosition >= Duration.zero ? newPosition : Duration.zero);
+                  },
                 ),
-                SizedBox(width: 12),
-                Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.accent,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-
-                  child: IconButton(
-                    icon: Icon(
-                      _isPlaying ? Icons.pause : Icons.play_arrow,
-                      size: 27,
-                      color: Colors.white,
-                    ),
-                    onPressed: () {
-                      if (_isPlaying) {
-                        _player.pause();
-                      } else {
-                        _player.play();
-                      }
-                    },
-                  ),
+                const SizedBox(width: 12),
+                _buildControlButton(
+                  icon: _isPlaying ? Icons.pause : Icons.play_arrow,
+                  size: 60,
+                  color: AppColors.accent,
+                  onPressed: () {
+                    if (_isPlaying) {
+                      _player.pause();
+                    } else {
+                      _player.play();
+                    }
+                  },
                 ),
-                SizedBox(width: 12),
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.grey[500],
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: IconButton(
-                    icon: const Icon(
-                      Icons.skip_next_outlined,
-                      size: 20,
-                      color: Colors.white,
-                    ),
-                    onPressed: () {
-                      final newPosition = _position + Duration(seconds: 10);
-                      _player.seek(
-                        newPosition <= _duration ? newPosition : _duration,
-                      );
-                    },
-                  ),
+                const SizedBox(width: 12),
+                _buildControlButton(
+                  icon: Icons.skip_next_outlined,
+                  onPressed: () {
+                    final newPosition = _position + const Duration(seconds: 10);
+                    _player.seek(newPosition <= _duration ? newPosition : _duration);
+                  },
                 ),
               ],
             ),
@@ -246,26 +183,45 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // الوقت الحالي
                 Text(
                   _formatDuration(_position),
-                  style: AppTextStyle.withColor(
-                    AppTextStyle.bodyMeduim,
-                    AppColors.grey,
-                  ),
+                  style: AppTextStyle.withColor(AppTextStyle.bodyMeduim, AppColors.grey),
                 ),
-                // المدة الكاملة
                 Text(
                   _formatDuration(_duration),
-                  style: AppTextStyle.withColor(
-                    AppTextStyle.bodyMeduim,
-                    AppColors.grey,
-                  ),
+                  style: AppTextStyle.withColor(AppTextStyle.bodyMeduim, AppColors.grey),
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildControlButton({
+    required IconData icon,
+    required VoidCallback onPressed,
+    double size = 40,
+    Color? color,
+  }) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color ?? Colors.grey[500],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: IconButton(
+        icon: Icon(icon, size: 20, color: Colors.white),
+        onPressed: onPressed,
       ),
     );
   }

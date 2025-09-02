@@ -13,7 +13,7 @@ class GeminiService {
 Generate exactly $numQuestions multiple-choice questions about this book.
 Return ONLY valid JSON (no code fences, no prose), array of objects with keys: question (string), choices (array of 4 strings), correctAnswer (one of the choices).
 Title: ${book.title}
-Summary: ${book.summary}
+Summary: ${book.ebookUrl}
 JSON:
 ''';
 

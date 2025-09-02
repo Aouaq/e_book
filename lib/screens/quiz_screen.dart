@@ -1,5 +1,5 @@
-import 'package:ebook_mvp/utils/app_text_style.dart';
 import 'package:flutter/material.dart';
+import 'package:ebook_mvp/utils/app_text_style.dart';
 import '../models/book.dart';
 import '../models/quiz.dart';
 import '../services/gemini_service.dart';
@@ -27,10 +27,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   Future<void> _load() async {
     try {
-      final q = await GeminiService.generateQuiz(
-        book: widget.book,
-        numQuestions: 5,
-      );
+      final q = await GeminiService.generateQuiz(book: widget.book, numQuestions: 5);
       setState(() {
         _questions = q;
         _loading = false;
@@ -48,9 +45,7 @@ class _QuizScreenState extends State<QuizScreen> {
     if (_loading) {
       return Scaffold(
         body: Center(
-          child: CircularProgressIndicator(
-            color: Theme.of(context).primaryColor,
-          ),
+          child: CircularProgressIndicator(color: Theme.of(context).primaryColor),
         ),
       );
     }
@@ -86,26 +81,18 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
               ),
             ),
-            SizedBox(height: 8),
-            // شريط التقدم
+            const SizedBox(height: 8),
             Center(
               child: LinearProgressIndicator(
                 value: (_current + 1) / questions.length,
                 backgroundColor: Colors.grey.shade300,
                 color: Theme.of(context).primaryColor,
-                borderRadius: BorderRadius.circular(16),
                 minHeight: 6,
               ),
             ),
             const SizedBox(height: 16),
-
-            Text(
-              q.question,
-              style: AppTextStyle.withColor(AppTextStyle.h3, Colors.black),
-            ),
+            Text(q.question, style: AppTextStyle.withColor(AppTextStyle.h3, Colors.black)),
             const SizedBox(height: 16),
-            // الاختيارات
-            // الاختيارات كـ ElevatedButton
             Column(
               children: q.choices.map((c) {
                 final isSelected = _answers[_current] == c;
@@ -113,81 +100,47 @@ class _QuizScreenState extends State<QuizScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: isSelected
-                          ? Colors.orange
-                          : Colors.grey[200],
+                      backgroundColor: isSelected ? Colors.orange : Colors.grey[200],
                       foregroundColor: isSelected ? Colors.white : Colors.black,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 14,
-                        horizontal: 20,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    onPressed: () {
-                      setState(() {
-                        _answers[_current] = c;
-                      });
-                    },
+                    onPressed: () => setState(() => _answers[_current] = c),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Text(
-                        c,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+                      child: Text(c, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
                     ),
                   ),
                 );
               }).toList(),
             ),
-
             const Spacer(),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 ElevatedButton(
-                  onPressed: _current > 0
-                      ? () => setState(() => _current--)
-                      : null,
+                  onPressed: _current > 0 ? () => setState(() => _current--) : null,
                   style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(vertical: 18,horizontal: 20),
+                    padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
                     backgroundColor: Colors.grey,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadiusGeometry.circular(18),
-                    ),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                   ),
-                  child: Text(
-                    'Précédent',
-                    style: AppTextStyle.withColor(
-                      AppTextStyle.buttonLarge,
-                      Colors.white,
-                    ),
-                  ),
+                  child: Text('Précédent', style: AppTextStyle.withColor(AppTextStyle.buttonLarge, Colors.white)),
                 ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
-                    padding: EdgeInsets.symmetric(vertical: 18,horizontal: 20),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadiusGeometry.circular(16),
-                    ),
-                  ),
                   onPressed: _current < questions.length - 1
                       ? () => setState(() => _current++)
                       : _answers.length == questions.length
-                      ? _showResultScreen
-                      : null,
+                          ? _showResultScreen
+                          : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange,
+                    padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
                   child: Text(
                     _current < questions.length - 1 ? 'Suivant' : 'Submit',
-
-                    style: AppTextStyle.withColor(
-                      AppTextStyle.buttonLarge,
-                      Colors.black,
-                    ),
+                    style: AppTextStyle.withColor(AppTextStyle.buttonLarge, Colors.black),
                   ),
                 ),
               ],
@@ -228,10 +181,7 @@ class _QuizScreenState extends State<QuizScreen> {
                       Center(
                         child: Text(
                           '$correct/${questions.length}',
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ],
@@ -239,13 +189,9 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  correct == questions.length
-                      ? 'Excellent travail ! Vous avez réussi le quiz.'
-                      : 'Vous avez terminé le quiz.',
+                  correct == questions.length ? 'Excellent travail ! Vous avez réussi le quiz.' : 'Vous avez terminé le quiz.',
                   style: TextStyle(
-                    color: correct == questions.length
-                        ? Colors.green
-                        : Colors.black,
+                    color: correct == questions.length ? Colors.green : Colors.black,
                     fontSize: 16,
                   ),
                   textAlign: TextAlign.center,
@@ -267,17 +213,9 @@ class _QuizScreenState extends State<QuizScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const SizedBox(height: 4),
-                              Text(
-                                'Votre réponse: $userAnswer',
-                                style: TextStyle(
-                                  color: isCorrect ? Colors.green : Colors.red,
-                                ),
-                              ),
-                              if (!isCorrect)
-                                Text(
-                                  'Réponse correcte: $correctAnswer',
-                                  style: const TextStyle(color: Colors.green),
-                                ),
+                              Text('Votre réponse: $userAnswer',
+                                  style: TextStyle(color: isCorrect ? Colors.green : Colors.red)),
+                              if (!isCorrect) Text('Réponse correcte: $correctAnswer', style: const TextStyle(color: Colors.green)),
                             ],
                           ),
                         ),

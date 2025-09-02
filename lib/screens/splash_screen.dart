@@ -1,5 +1,6 @@
+import 'package:ebook_mvp/controller/navigation_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:get/get.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -12,8 +13,13 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+
+    // Use GetX NavigationController to navigate
     Future.delayed(const Duration(milliseconds: 900), () {
-      if (mounted) context.go('/scan');
+      if (mounted) {
+        final navController = Get.find<NavigationController>();
+        navController.toScan(); // Navigate to scan screen
+      }
     });
   }
 
